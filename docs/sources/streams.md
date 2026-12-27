@@ -6,7 +6,7 @@ Low-level subscriptions for code that keeps its own position, such as an indexer
 
 Two streams share one machinery:
 
-- **`Jetstream\JetstreamStream`**: Jetstream v2's `subscribeEvents`, filtered on the server by collection, DID and kind. Batches hold `SignalEvent`s.
+- **`Jetstream\JetstreamStream`**: Jetstream v2's `subscribeEvents`, filtered on the server by collection, DID and kind. Batches hold `SignalEvent`s. `Jetstream\ClassicJetstreamStream` reads a classic (v1) instance the same way.
 - **`Labels\LabelStream`**: a labeler's `com.atproto.label.subscribeLabels`. Batches hold labels as the labeler signed them.
 
 ## Jetstream
@@ -39,6 +39,10 @@ $stream->start(fn () => Cursor::load());   // blocks until $stream->stop()
 
 - **Filters** follow the server's limits: at most 100 collections (NSIDs or `prefix.*`), at most 10,000 DIDs, and kinds from `commit`, `identity`, `account` and `sync`. A collections filter needs the `commit` kind. Anything else is refused when the stream is made, not by the server later.
 - **Identity, account and sync events ignore the collection filter.** The server sends them for every repo the DID filter allows, so without a DID filter they come from the whole network, about one every two seconds.
+
+### Classic Jetstream
+
+An instance that still runs classic (v1) Jetstream, as many self-hosted ones do, takes `Jetstream\ClassicJetstreamStream` with the same arguments and handlers. It connects to `/subscribe` and reads the v1 frames. Classic Jetstream has no kinds filter, so kinds are filtered as events arrive. Its cursor is each event's `time_us`, which the stream hands over as the seq, so the saved position works the same way.
 
 ## Labels
 
